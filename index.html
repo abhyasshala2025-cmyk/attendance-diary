@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Attendance Diary</title>
+<meta name="claude:search" content="School daily attendance diary app. Enter present students for each class, see group totals, working days, holidays and monthly attendance percentage. Similar to a school attendance register. Data syncs to the cloud.">
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--tx:#1d2433;--mu:#6b7280;--ac:#1e3a8a;--ac2:#dbe4ff;--bd:#d9d6cc;--rd:#c0392b;--gr:#1d7a46;--sub:#eef1fb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2030;--tx:#e8eaf0;--mu:#9aa3b5;--ac:#8fb0ff;--ac2:#26325a;--bd:#2c3347;--rd:#ff7b6b;--gr:#5fd38f;--sub:#232a40;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b2030;--tx:#e8eaf0;--mu:#9aa3b5;--ac:#8fb0ff;--ac2:#26325a;--bd:#2c3347;--rd:#ff7b6b;--gr:#5fd38f;--sub:#232a40;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:80px}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;background:var(--card);border-bottom:1px solid var(--bd)}
+.tabs button{flex:1;padding:13px 2px;border:0;background:none;color:var(--mu);font-size:14px;font-weight:600}
+.tabs button.on{color:var(--ac);border-bottom:3px solid var(--ac)}
+.pg{display:none;padding:10px;max-width:900px;margin:auto}.pg.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px;max-width:100%}
+.btn{border:1px solid var(--ac);background:var(--ac2);color:var(--ac);border-radius:8px;padding:10px 14px;font-weight:600;font-size:14px}
+.btn.dg{border-color:var(--rd);color:var(--rd);background:none}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tile{background:var(--ac2);border-radius:10px;padding:8px;text-align:center}
+.tile b{display:block;font-size:24px;color:var(--ac)}.tile span{font-size:12px;color:var(--mu)}
+.tile.big{grid-column:span 2;background:var(--ac)}.tile.big b,.tile.big span{color:#fff}
+.sx{color:var(--mu);font-size:13px}h3{margin:0 0 8px}
+.sw .sub td{background:var(--sub);font-weight:700}.sw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 4px;border:1px solid var(--bd);text-align:center;white-space:nowrap}
+th{background:var(--sub);font-weight:600}
+.dt td input{width:54px;padding:6px 2px;text-align:center;font-size:15px}.dt td input.rm{width:110px;text-align:left}
+.dt td:first-child,.dt th:first-child{position:sticky;left:0;background:var(--card);z-index:1;font-weight:700}
+.dt th:first-child{background:var(--sub)}
+.dt .gh td{background:var(--ac2);color:var(--ac);font-weight:700;text-align:left}
+.dt .sub td{background:var(--sub);font-weight:700}.dt .tot td{background:var(--ac);color:#fff;font-weight:700}
+.dt input.bad{border-color:var(--rd);color:var(--rd)}
+.cl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--bd)}
+textarea{width:100%;height:80px;font:12px monospace;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;z-index:6}
+.bar .btn{background:var(--ac);color:#fff}
+#pa{display:none}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}#md div.bx{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;max-width:420px;width:100%}
+.logo{max-height:70px;max-width:120px;border:1px solid var(--bd);border-radius:8px;padding:4px}
+@media print{@page{size:landscape;margin:10mm}body>*:not(#pa){display:none!important}#pa{display:block!important;color:#000;background:#fff}
+#pa table{font-size:11px}#pa th,#pa td{border:1px solid #000;color:#000;background:#fff;padding:4px}
+#pa .ph{display:flex;gap:12px;align-items:center;margin-bottom:8px}#pa .ph img{height:64px;filter:grayscale(1) contrast(2.5) brightness(.7);-webkit-print-color-adjust:exact;print-color-adjust:exact}#pa h2{margin:0;font-size:26px;font-weight:900;color:#000;-webkit-text-stroke:.6px #000;letter-spacing:.3px}#pa .ph b{font-size:15px;font-weight:900;color:#000}
+#pa .ft{display:flex;justify-content:space-between;margin-top:40px}#pa .ft span{text-align:center}}
+</style></head><body>
+<div class="sx" style="text-align:center;padding:6px 8px"><span id="sync">Connecting…</span> <button class="btn" id="cb" style="padding:4px 10px;margin-left:6px;display:none">🔌 Connect</button></div>
+<div class="tabs"><button id="t0" class="on">📝 Daily</button><button id="t1">📊 Monthly</button><button id="t2">🏫 Classes</button><button id="t3">⚙️ Settings</button></div>
+
+<div class="pg on" id="p0">
+ <div class="card"><div class="row"><button class="btn" id="prev">‹</button><input type="date" id="dt" style="flex:1"><button class="btn" id="next">›</button><button class="btn" id="td">Today</button></div>
+  <div class="sx" id="ds" style="margin-top:6px"></div>
+  <div class="sx" id="wdn" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:8px"><label class="row" style="gap:6px"><input type="checkbox" id="hc" style="width:auto"> 🏖️ Holiday</label></div>
+  <div id="hp" style="display:none;margin-top:8px">
+   <input id="hr" placeholder="Reason (Sunday, Diwali, cold wave…)" style="width:100%;margin-bottom:8px">
+   <div class="row"><label class="row" style="gap:6px"><input type="radio" name="hm" id="hm1" style="width:auto"> For all classes</label><label class="row" style="gap:6px"><input type="radio" name="hm" id="hm2" style="width:auto"> Selected classes only</label></div>
+   <div id="hs2" style="display:none;margin-top:8px"><div class="row" style="margin-bottom:6px"><select id="pu"></select><button class="btn dg" id="pcl">Clear selection</button></div>
+    <div class="sx">Tick the classes that have a holiday:</div><div id="pl"></div></div>
+  </div>
+  <div id="hb" style="display:none;margin-top:8px;font-weight:700;color:var(--ac)"></div></div>
+ <div class="card"><div class="tiles" id="tiles"></div></div>
+ <div class="card"><div class="sw" id="dtab"></div>
+  <div class="sx" style="margin-top:8px">Enter Present, Leave and Late. Absent and Total are calculated automatically (Students − Present − Leave). Scroll sideways to see all columns.</div></div>
+ <div class="row"><button class="btn" id="pd">🖨️ Print Daily Diary</button><button class="btn dg" id="clr">Clear this day</button></div>
+</div>
+
+<div class="pg" id="p1">
+ <div class="card"><input type="month" id="mo" style="width:100%"></div>
+ <div class="card sw" id="mout"></div>
+ <button class="btn" id="pm">🖨️ Print Monthly Report</button>
+</div>
+
+<div class="pg" id="p2">
+ <div class="card"><h3>New school?</h3><div class="sx" style="margin-bottom:8px">Start with the standard class list (strength 0), then fill each class’s strength below.</div><button class="btn" id="std">Load standard class list</button></div>
+ <div class="card"><h3>Add class / section</h3><div class="row">
+  <select id="ac"></select><input id="as" placeholder="Section (A, B, Sci, Com…)" style="width:170px"><input id="an" type="number" inputmode="numeric" placeholder="Students" style="width:100px"><button class="btn" id="add">+ Add</button></div></div>
+ <div class="card"><h3>Student strength</h3><div class="row"><label class="sx">Change applies from:</label><input type="date" id="cd"></div>
+ <div class="sx" style="margin:6px 0">Pick the date of the admission / TC, then edit the number. Only that date onwards changes; earlier days and months stay as they were. Change only when needed.<br>For classes that stop coming (e.g. board classes), set the “Stops attending after” date: after it, their attendance and working days are not counted.</div><div id="cls"></div></div>
+</div>
+
+<div class="pg" id="p3">
+ <div class="card"><h3>School details</h3><input id="sn" placeholder="School name" style="width:100%;margin-bottom:10px"><input id="si" placeholder="Attendance Incharge name (printed on report)" style="width:100%;margin-bottom:10px"><input id="sp" placeholder="Principal name (printed on report)" style="width:100%;margin-bottom:10px">
+  <div class="row"><div id="lp"></div><label class="btn">Upload logo<input id="lg" type="file" accept="image/*" hidden></label><button class="btn dg" id="rl">Remove logo</button></div></div>
+ <div class="card"><h3>Session</h3><label class="sx">Session start date (counting starts from this date)</label><input type="date" id="ss" style="width:100%;margin:4px 0 10px">
+ <label class="sx">Working days already completed before your first entry in this app</label><input type="number" inputmode="numeric" id="so" placeholder="0" style="width:100%;margin-top:4px">
+ <div class="sx" style="margin-top:6px">Working days are counted automatically from entries (holidays are not counted). Entries before the start date are ignored. If older days are missing in the app, type their working-day count in the second box; it is added to all totals.</div></div>
+<div class="card"><h3>New session / delete data</h3><div class="sx" style="margin-bottom:8px">Take a backup first. <b>Start new session</b> deletes all attendance entries and holidays but keeps classes, strengths and school details. <b>Delete everything</b> removes all data.</div><div class="row"><button class="btn dg" id="ns">Start new session</button><button class="btn dg" id="wipe">Delete everything</button></div></div>
+<div class="card"><h3>Give this app to someone</h3><div class="sx">1. In this page’s top menu choose Share and allow the person.<br>2. Send them this link. They open it signed in to Claude.<br>3. Their data stays separate and private. They tap “Connect &amp; find my data” if needed.</div><input readonly value="https://claude.ai/artifact/PEHc9iEfmigNjxd9dgNez1" style="width:100%;margin:8px 0"><button class="btn" id="cpl">Copy link</button></div>
+<div class="card"><h3>Where is my data saved?</h3><div class="sx">Your data is saved in your Claude account (cloud) and also on this phone. Open this same link on any phone or computer, sign in to Claude, and all your data appears automatically. Status is shown at the top of the screen.</div><button class="btn" id="sn2" style="margin-top:8px">🔌 Connect &amp; find my data</button><div class="sx" style="margin-top:6px">This button connects to the cloud and loads your saved data. If a backup code is copied on your phone, it finds and restores it too.</div></div>
+ <div class="card"><h3>Backup &amp; transfer to another device</h3>
+  <div class="row"><button class="btn" id="dlp">⬇️ Save file to phone</button><button class="btn" id="shr">📤 Send backup (Drive / WhatsApp / Email)</button><button class="btn" id="wa">WhatsApp</button><button class="btn" id="ml">Email</button><button class="btn" id="cp">Copy code</button></div>
+  <div class="sx" style="margin:6px 0">Send opens your phone’s share menu: choose Google Drive to keep the backup in your Drive, or WhatsApp / Gmail to send it to someone. To restore on any device, use Restore from file or paste the code.</div>
+  <label class="btn" style="display:inline-block">📥 Restore from file<input id="rf" type="file" hidden></label>
+  <textarea id="bk" placeholder="Or paste backup code here, then tap Restore" style="margin-top:8px"></textarea>
+  <button class="btn" id="rs" style="margin-top:6px">Restore from code</button></div>
+</div>
+
+<div class="bar"><button class="btn" id="save" style="flex:0 0 auto">💾 Save</button><span class="sx" id="msg">Data saves automatically as you type.</span></div>
+<div id="pa"></div>
+<div id="md"><div class="bx"><div id="mt" style="white-space:pre-wrap;margin-bottom:10px"></div><input id="mi" placeholder="Type DELETE" style="width:100%;margin-bottom:10px;display:none"><div class="row" style="justify-content:flex-end"><button class="btn" id="mno">Cancel</button><button class="btn" id="mok">OK</button></div></div></div>
+
+<script id="seed" type="application/json">{"school":{"name":"","logo":""},"basis":1,"classes":[{"id":"1A","c":1,"sec":"A","st":31,"hist":[["2000-01-01",31]]},{"id":"1B","c":1,"sec":"B","st":28,"hist":[["2000-01-01",28]]},{"id":"2A","c":2,"sec":"A","st":33,"hist":[["2000-01-01",33]]},{"id":"3A","c":3,"sec":"A","st":32,"hist":[["2000-01-01",32]]},{"id":"3B","c":3,"sec":"B","st":30,"hist":[["2000-01-01",30]]},{"id":"4A","c":4,"sec":"A","st":36,"hist":[["2000-01-01",36]]},{"id":"4B","c":4,"sec":"B","st":35,"hist":[["2000-01-01",35]]},{"id":"5A","c":5,"sec":"A","st":31,"hist":[["2000-01-01",31]]},{"id":"5B","c":5,"sec":"B","st":31,"hist":[["2000-01-01",31]]},{"id":"6A","c":6,"sec":"A","st":39,"hist":[["2000-01-01",39]]},{"id":"6B","c":6,"sec":"B","st":38,"hist":[["2000-01-01",38]]},{"id":"7A","c":7,"sec":"A","st":39,"hist":[["2000-01-01",39]]},{"id":"7B","c":7,"sec":"B","st":38,"hist":[["2000-01-01",38]]},{"id":"8A","c":8,"sec":"A","st":0,"hist":[["2000-01-01",40],["2026-10-14",39]]},{"id":"8B","c":8,"sec":"B","st":0,"hist":[["2000-01-01",41]]},{"id":"9A","c":9,"sec":"A","st":0,"hist":[["2000-01-01",39]]},{"id":"9B","c":9,"sec":"B","st":0,"hist":[["2000-01-01",39]]},{"id":"10A","c":10,"sec":"A","st":0,"hist":[["2000-01-01",37],["2026-10-14",36]]},{"id":"10B","c":10,"sec":"B","st":0,"hist":[["2000-01-01",36],["2026-10-14",37]]},{"id":"11Sci","c":11,"sec":"Sci","st":0,"hist":[["2000-01-01",27]]},{"id":"11Com","c":11,"sec":"Com","st":0,"hist":[["2000-01-01",40],["2026-10-14",41]]},{"id":"12Sci","c":12,"sec":"Sci","st":0,"hist":[["2000-01-01",31]]},{"id":"12Com","c":12,"sec":"Com","st":0,"hist":[["2000-01-01",23]]},{"id":"11Arts","c":11,"sec":"Arts","hist":[["2000-01-01",19]]},{"id":"12Arts","c":12,"sec":"Arts","hist":[["2000-01-01",16]]}],"days":{},"seeded":1,"lastBackup":"14/10/2026, 09:40:08","savedAt":1}</script>
+<script>
+const R=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const GN=['Class 1–5','Class 6–8','Class 9–12'],GK=['st','p1','a1','l1','t1','late'];
+const $=i=>document.getElementById(i),grp=c=>c<=5?0:c<=8?1:2;
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=null,L=null,F=null;
+try{L=JSON.parse(localStorage.getItem('att_v2'))}catch(e){}
+try{F=JSON.parse($('seed').textContent)}catch(e){}
+S=L&&L.classes?L:(F&&F.classes?F:null);
+if(!S||!S.classes)S={school:{name:'',logo:''},basis:1,classes:[],days:{}};
+S.school=S.school||{};S.basis=1;
+const PRE={'1A':30,'1B':28,'2A':32,'3A':32,'3B':30,'4A':35,'4B':35,'5A':32,'5B':31,'6A':39,'6B':39,'7A':39,'7B':38,'8A':40,'8B':41,'9A':39,'9B':39,'10A':37,'10B':36,'11Com':40,'11Sci':27,'11Arts':19,'12Com':23,'12Sci':31,'12Arts':16};
+S.classes.forEach(k=>{if(!k.hist)k.hist=[['2000-01-01',k.st||0]]});
+if(!S.seeded){Object.keys(PRE).forEach(id=>{let k=S.classes.find(x=>x.id==id);
+ if(!k){const m=id.match(/^(\d+)(.+)$/);k={id,c:+m[1],sec:m[2],hist:[['2000-01-01',0]]};S.classes.push(k)}
+ if(k.hist.every(e=>!e[1]))k.hist=[['2000-01-01',PRE[id]]]});S.seeded=1;persist()}
+function stAt(k,d){let v=k.hist[0][1];k.hist.forEach(e=>{if(e[0]<=d)v=e[1]});return v}
+function persist(){S.savedAt=Date.now();let ok=true;try{localStorage.setItem('att_v2',JSON.stringify(S))}catch(e){ok=false}qsync();return ok}
+function msg(t){$('msg').textContent=t}
+$('save').onclick=()=>{persist();msg('Saved ✔ '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+$('dt').value=S.lastDate||iso(new Date());$('mo').value=$('dt').value.slice(0,7);
+
+const sorted=()=>S.classes.slice().sort((a,b)=>a.c-b.c||a.sec.localeCompare(b.sec));
+const byId=id=>S.classes.find(k=>k.id==id),lab=k=>R[k.c]+' '+k.sec;
+const num=x=>(x===undefined||x==='')?null:+x;
+function vals(d,k){const dy=S.days[d]||{},r=(dy.r||{})[k.id]||[],en=!!k.end&&d>k.end,off=en||(dy.hs||[]).includes(k.id);
+ const st=en?0:stAt(k,d);
+ const o={st,p1:off?null:num(r[0]),l1:off?null:num(r[1]),late:off?null:num(r[2]),p2:null,l2:null};
+ [1,2].forEach(i=>{const p=o['p'+i],l=o['l'+i]||0;o['a'+i]=p===null?null:Math.max(0,st-p-l);o['t'+i]=p===null?null:p+o['a'+i]+l});
+ o.pb=o['p'+S.basis];o.ab=o['a'+S.basis];o.lb=o['l'+S.basis]===null?null:o['l'+S.basis];return o}
+const KEYS=[...GK,'pb','ab','lb'];
+function agg(d,f){const s={e:0,n:0};KEYS.forEach(k=>s[k]=0);
+ sorted().filter(f).forEach(k=>{const o=vals(d,k);KEYS.forEach(x=>s[x]+=o[x]||0);if(o.pb!==null){s.e+=o.st;s.n++}});return s}
+const avg=(a,b)=>b>0?(a/b).toFixed(1):'–';
+const pct=(a,b)=>b>0?(a/b*100).toFixed(2)+'%':'–';
+
+let CUR=0;function tab(i){CUR=i;[0,1,2,3].forEach(j=>{$('t'+j).classList.toggle('on',i==j);$('p'+j).classList.toggle('on',i==j)});
+ if(i==0)drawDay();if(i==1)drawMonth();if(i==2)drawCls();if(i==3)drawSet()}
+[0,1,2,3].forEach(i=>$('t'+i).onclick=()=>tab(i));
+
+/* ---------- WORKING DAYS ---------- */
+const OPEN=()=>+S.open||0,validDay=d=>!(S.start&&d<S.start);
+const hasR=(y,id,x)=>{const r=(y.r||{})[id];if(!r||r[0]===''||r[0]===undefined||(y.hs||[]).includes(id))return false;const k=byId(id);return !(k&&k.end&&x>k.end)};
+const remOf=(d,k)=>{const dy=S.days[d]||{};if(k.end&&d>k.end)return 'Closed';if((dy.hs||[]).includes(k.id))return 'Holiday'+(dy.hsr?' – '+dy.hsr:'');return ((dy.r||{})[k.id]||[])[6]};
+const anyR=(y,x)=>Object.keys(y.r||{}).some(id=>hasR(y,id,x));
+function cwd(k,d,keys){let c=OPEN();keys.forEach(x=>{if(x>d||!validDay(x))return;const y=S.days[x];if(!y.h&&hasR(y,k.id,x))c++});return c}
+function dayNo(d){const y=S.days[d]||{};if(y.h)return '–';let c=OPEN();Object.keys(S.days).forEach(x=>{if(x>d||!validDay(x))return;const z=S.days[x];if(!z.h&&anyR(z,x))c++});return c+(anyR(y,d)?0:1)}
+const sumC=g=>'<td data-g="'+g+':st"></td><td></td>'+GK.slice(1).map(x=>'<td data-g="'+g+':'+x+'"></td>').join('');
+/* ---------- DAILY ---------- */
+const INF=[['p1',0],['a1'],['l1',1],['t1'],['late',2]];
+function drawDay(){
+ const d=$('dt').value,day=S.days[d]||{r:{}};S.lastDate=d;try{localStorage.setItem('att_v2',JSON.stringify(S))}catch(e){}
+ let h='<table class="dt"><thead><tr><th rowspan="2">Class</th><th rowspan="2">Students</th><th rowspan="2">Working days</th><th colspan="5">First Inning</th><th rowspan="2">Remarks</th></tr><tr><th>Present</th><th>Absent</th><th>Leave</th><th>Total</th><th>Late</th></tr></thead><tbody>';
+ [0,1,2].forEach(g=>{const cs=sorted().filter(k=>grp(k.c)==g);if(!cs.length)return;
+  h+='<tr class="gh"><td colspan="9">'+GN[g]+'</td></tr>';
+  cs.forEach(k=>{const r=(day.r||{})[k.id]||[],dis=(k.end&&d>k.end)||(day.hs||[]).includes(k.id)?' disabled':'';h+='<tr><td>'+lab(k)+'</td><td data-o="'+k.id+':st"></td><td data-o="'+k.id+':wdc"></td>';
+   INF.forEach(([key,f])=>h+=f===undefined?'<td data-o="'+k.id+':'+key+'"></td>':'<td><input type="number" inputmode="numeric" min="0" data-c="'+k.id+'" data-f="'+f+'" value="'+(r[f]??'')+'"'+dis+'></td>');
+   h+='<td><input class="rm" data-c="'+k.id+'" data-f="6" value="'+esc(dis?remOf(d,k):(r[6]??''))+'"'+dis+'></td></tr>'});
+  h+='<tr class="sub"><td>Total '+GN[g].slice(6)+'</td>'+sumC(g)+'<td></td></tr>'});
+ h+='<tr class="tot"><td>Grand Total</td>'+sumC('T')+'<td></td></tr></tbody></table>';
+ $('dtab').innerHTML=h;refresh();holView()}
+function refresh(){const d=$('dt').value,cache={};
+ const dy=S.days[d]||{},n=Object.keys(dy.r||{}).length;
+ $('ds').textContent=new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short',year:'numeric'})+(dy.h?' · 🏖️ Holiday':n?' · ✔ '+n+' classes saved (you can edit)':' · No entry yet')+(d!==iso(new Date())?' · not today':'');
+ const keys=Object.keys(S.days).sort();$('wdn').textContent='Working day / Meeting No.: '+dayNo(d)+' (automatic)';
+ document.querySelectorAll('[data-o]').forEach(e=>{const[id,k]=e.dataset.o.split(':');const o=cache[id]||(cache[id]=vals(d,byId(id)));e.textContent=k=='wdc'?cwd(byId(id),d,keys):(o[k]??'')});
+ const A={};[0,1,2].forEach(g=>A[g]=agg(d,k=>grp(k.c)==g));A.T=agg(d,()=>true);
+ document.querySelectorAll('[data-g]').forEach(e=>{const[g,k]=e.dataset.g.split(':');e.textContent=A[g][k]});
+ document.querySelectorAll('#dtab input[data-f]').forEach(i=>{const f=+i.dataset.f;if(f>4)return;const k=byId(i.dataset.c),o=cache[k.id]||vals(d,k),n=f<3?1:2;
+  i.classList.toggle('bad',k&&(o['p'+n]||0)+(o['l'+n]||0)>o.st&&o.st>0)});
+ const T=A.T;$('tiles').innerHTML=[0,1,2].map(g=>'<div class="tile"><b>'+A[g].pb+'</b><span>'+GN[g]+' present · '+pct(A[g].pb,A[g].e)+'</span></div>').join('')+
+  '<div class="tile"><b>'+T.ab+'</b><span>Total absent</span></div><div class="tile big"><b>'+T.pb+'</b><span>Overall present · '+pct(T.pb,T.e)+'</span></div>'}
+$('dtab').addEventListener('input',e=>{const t=e.target;if(!t.dataset.c)return;const d=$('dt').value,k=byId(t.dataset.c);
+ const day=S.days[d]||(S.days[d]={wd:'',r:{}});const r=day.r[k.id]||(day.r[k.id]=['','','','','','','']);
+ r[+t.dataset.f]=t.value;
+ if(!r.some((x,i)=>i!=5&&x!==''))delete day.r[k.id];
+ if(!Object.keys(day.r).length&&!day.wd&&!day.h&&!(day.hs&&day.hs.length))delete S.days[d];persist();refresh()});
+const UI={},getDay=d=>S.days[d]||(S.days[d]={wd:'',r:{}});
+function clean(d){const y=S.days[d];if(y&&!Object.keys(y.r||{}).length&&!y.wd&&!y.h&&!(y.hs&&y.hs.length))delete S.days[d]}
+function holMode(d){const y=S.days[d]||{};return y.h?'all':(y.hs&&y.hs.length)?'sel':(UI[d]||'')}
+function holView(){const d=$('dt').value,y=S.days[d]||{},m=holMode(d);
+ $('hc').checked=m!=='';$('hp').style.display=m?'':'none';$('hm1').checked=m=='all';$('hm2').checked=m=='sel';$('hs2').style.display=m=='sel'?'':'none';
+ $('hr').value=y.h&&y.h!='Holiday'?y.h:(y.hsr||'');
+ $('tiles').parentNode.style.display=$('dtab').parentNode.style.display=m=='all'?'none':'';
+ $('hb').style.display=m=='all'?'':'none';$('hb').textContent='🏖️ Holiday for all classes: '+(y.h||'');
+ if(m=='sel'){const hs=y.hs||[];$('pu').value='0';
+  $('pl').innerHTML=sorted().map(k=>'<label style="display:inline-flex;gap:4px;align-items:center;margin:4px 12px 4px 0"><input type="checkbox" style="width:auto" data-pc="'+k.id+'"'+(hs.includes(k.id)?' checked':'')+'> '+lab(k)+'</label>').join('')}}
+$('hc').onchange=()=>{const d=$('dt').value;if($('hc').checked)UI[d]=UI[d]||'open';else{const y=S.days[d];if(y){delete y.h;delete y.hs;delete y.hsr}delete UI[d];clean(d)}persist();drawDay()};
+$('hm1').onchange=()=>{const d=$('dt').value,y=getDay(d);delete y.hs;delete y.hsr;y.h=$('hr').value.trim()||'Holiday';UI[d]='all';persist();drawDay()};
+$('hm2').onchange=()=>{const d=$('dt').value,y=getDay(d);delete y.h;UI[d]='sel';clean(d);persist();drawDay()};
+$('hr').oninput=()=>{const d=$('dt').value,y=S.days[d];if(!y)return;const v=$('hr').value.trim();if(y.h){y.h=v||'Holiday';$('hb').textContent='🏖️ Holiday for all classes: '+y.h}else if(y.hs&&y.hs.length)y.hsr=v;persist()};
+function setPart(ids){const d=$('dt').value,y=getDay(d);y.hs=ids;if(ids.length)y.hsr=$('hr').value.trim();else delete y.hsr;UI[d]='sel';clean(d);persist();drawDay()}
+$('pu').innerHTML='<option value="0">Holiday up to class…</option>'+R.slice(1).map((r,i)=>'<option value="'+(i+1)+'">Up to class '+r+'</option>').join('');
+$('pl').addEventListener('change',e=>{const id=e.target.dataset.pc;if(!id)return;const y=S.days[$('dt').value]||{};const hs=(y.hs||[]).filter(x=>x!=id);if(e.target.checked)hs.push(id);setPart(hs)});
+$('pu').onchange=()=>{const n=+$('pu').value;if(n)setPart(sorted().filter(k=>k.c<=n).map(k=>k.id))};
+$('pcl').onclick=()=>setPart([]);
+function shift(n){const d=new Date($('dt').value);d.setDate(d.getDate()+n);$('dt').value=iso(d);drawDay()}
+$('td').onclick=()=>{$('dt').value=iso(new Date());drawDay()};$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('dt').onchange=drawDay;
+$('clr').onclick=async()=>{if(await ask('Clear all entries of this day?')){delete S.days[$('dt').value];persist();drawDay()}};
+
+/* ---------- PRINT ---------- */
+function head(t,s){return '<div class="ph">'+(S.school.logo?'<img src="'+S.school.logo+'">':'')+'<div><h2>'+esc(S.school.name||'School Name')+'</h2><b>'+t+'</b><div>'+s+'</div></div></div>'}
+function doPrint(){note('Report is ready.\n\nTo print or save as PDF, open this page’s menu (top bar) and choose Export → PDF.')}
+$('pd').onclick=()=>{const d=$('dt').value,wd=(S.days[d]||{}).wd;
+ if((S.days[d]||{}).h){$('pa').innerHTML=head('Daily Attendance Diary','Date: '+d)+'<h2>🏖️ Holiday – '+esc(S.days[d].h)+'</h2>';return doPrint()}
+ let h=head('Daily Attendance Diary','Date: '+d+' &nbsp; Working day / Meeting No.: '+dayNo(d));
+ h+='<table><tr><th rowspan="2">Class</th><th rowspan="2">Students</th><th rowspan="2">Working days</th><th colspan="6">First Inning</th><th rowspan="2">Remarks</th></tr><tr><th>Present</th><th>Absent</th><th>Leave</th><th>Total</th><th>Late</th><th>Sig. Class Teacher</th></tr>';
+ const keys=Object.keys(S.days).sort();const row=(n,o,rm,w)=>'<tr><td>'+n+'</td><td>'+(o.st??'')+'</td><td>'+(w??'')+'</td>'+['p1','a1','l1','t1','late'].map(x=>'<td>'+(o[x]??'')+'</td>').join('')+'<td></td><td>'+esc(rm||'')+'</td></tr>';
+ [0,1,2].forEach(g=>{sorted().filter(k=>grp(k.c)==g).forEach(k=>h+=row(lab(k),vals(d,k),remOf(d,k),cwd(k,d,keys)));
+  if(sorted().some(k=>grp(k.c)==g))h+=row('<b>Total '+GN[g].slice(6)+'</b>',agg(d,k=>grp(k.c)==g))});
+ h+=row('<b>Grand Total</b>',agg(d,()=>true))+'</table><div class="ft"><span>Checked by ..................</span><span>Date ..................</span><span>Sig. Head of Institution ..................</span></div>';
+ $('pa').innerHTML=h;doPrint()};
+
+/* ---------- MONTHLY ---------- */
+function monthHTML(m){
+ const ds=Object.keys(S.days).sort(),end=m+'-31',G=[0,1,2].map(()=>({pb:0,e:0})),T={pb:0,ab:0,lb:0,e:0},CG=[0,1,2].map(()=>({pb:0,e:0})),CT={pb:0,e:0},mw=[0,0,0,0],tw=[0,0,0,0];let rows='',hn=0;const CS=sorted(),PC={};CS.forEach(k=>PC[k.id]={mw:0,tw:0,mp:0,me:0,cp:0,ce:0,hol:0});
+ ds.forEach(d=>{if(d>end||!validDay(d))return;const day=S.days[d],inM=d.startsWith(m),dd=new Date(d),dl=dd.getDate()+'/'+(dd.getMonth()+1);
+  if(day.h){if(inM){hn++;CS.forEach(k=>{if(!(k.end&&d>k.end))PC[k.id].hol++});rows+='<tr class="sub"><td>'+dl+'</td><td colspan="8" style="text-align:left">🏖️ <b>'+(day.h=='Holiday'?'Holiday':esc(day.h))+'</b> – All classes</td></tr>'}return}
+  if(inM&&day.hs&&day.hs.length){const ks=CS.filter(k=>day.hs.includes(k.id));ks.forEach(k=>PC[k.id].hol++);rows+='<tr class="sub"><td>'+dl+'</td><td colspan="8" style="text-align:left">🏖️ <b>'+(day.hsr?esc(day.hsr):'Holiday')+'</b> – '+ks.map(lab).join(', ')+'</td></tr>'}
+  const t=agg(d,()=>true);if(!t.n)return;const gs=[0,1,2].map(g=>agg(d,k=>grp(k.c)==g));
+  tw[3]++;gs.forEach((x,i)=>{if(x.n)tw[i]++;CG[i].pb+=x.pb;CG[i].e+=x.e});CT.pb+=t.pb;CT.e+=t.e;CS.forEach(k=>{const o=vals(d,k);if(o.pb===null)return;const c=PC[k.id];c.tw++;c.cp+=o.pb;c.ce+=o.st;if(inM){c.mw++;c.mp+=o.pb;c.me+=o.st}});if(!inM)return;
+  mw[3]++;gs.forEach((x,i)=>{if(x.n)mw[i]++;G[i].pb+=x.pb;G[i].e+=x.e});['pb','ab','lb','e'].forEach(x=>T[x]+=t[x]);
+  rows+='<tr><td>'+dl+'</td><td>'+(OPEN()+tw[3])+'</td>'+gs.map(x=>'<td>'+x.pb+'<br><small>'+pct(x.pb,x.e)+'</small></td>').join('')+'<td><b>'+t.pb+'</b></td><td>'+t.ab+'</td><td>'+t.lb+'</td><td>'+pct(t.pb,t.e)+'</td></tr>'});
+ if(!mw[3]&&!hn)return '<div class="sx">No entries in this month.</div>';
+ const clsT='<table style="margin-top:10px"><tr><th>Class</th><th>Working days (month)</th><th>Total working days</th><th>Holidays (month)</th><th>Present (month)</th><th>Avg present / day</th><th>Month %</th><th>Total %</th></tr>'+CS.map(k=>{const c=PC[k.id];return '<tr><td>'+lab(k)+'</td><td>'+c.mw+'</td><td>'+(c.tw+OPEN())+'</td><td>'+(c.hol||'–')+'</td><td>'+c.mp+'</td><td>'+avg(c.mp,c.mw)+'</td><td>'+pct(c.mp,c.me)+'</td><td>'+pct(c.cp,c.ce)+'</td></tr>'}).join('')+'</table>';
+ return '<table><tr><th>Date</th><th>Day No.</th><th>Class 1–5</th><th>Class 6–8</th><th>Class 9–12</th><th>Total Present</th><th>Absent</th><th>Leave</th><th>%</th></tr>'+rows+
+  '<tr class="sub"><td colspan="2"><b>Month Total</b></td>'+G.map(g=>'<td><b>'+g.pb+'</b><br><small>'+pct(g.pb,g.e)+'</small></td>').join('')+'<td><b>'+T.pb+'</b></td><td><b>'+T.ab+'</b></td><td><b>'+T.lb+'</b></td><td><b>'+pct(T.pb,T.e)+'</b></td></tr><tr class="sub"><td colspan="2"><b>Working days (month)</b></td>'+[0,1,2,3].map(i=>'<td><b>'+mw[i]+'</b></td>').join('')+'<td colspan="3"></td></tr><tr class="sub"><td colspan="2"><b>Total working days</b></td>'+[0,1,2,3].map(i=>'<td><b>'+(tw[i]+OPEN())+'</b></td>').join('')+'<td colspan="3"></td></tr></table>'+
+  '<table style="margin-top:10px"><tr><th>Group</th><th>Working days (this month)</th><th>Total working days (till this month)</th><th>Present (month)</th><th>Avg present / day</th><th>Month %</th><th>Total % (till this month)</th></tr>'+
+  [0,1,2].map(i=>'<tr><td>'+GN[i]+'</td><td>'+mw[i]+'</td><td>'+(tw[i]+OPEN())+'</td><td>'+G[i].pb+'</td><td>'+avg(G[i].pb,mw[i])+'</td><td>'+pct(G[i].pb,G[i].e)+'</td><td>'+pct(CG[i].pb,CG[i].e)+'</td></tr>').join('')+
+  '<tr class="sub"><td><b>Overall</b></td><td><b>'+mw[3]+'</b></td><td><b>'+(tw[3]+OPEN())+'</b></td><td><b>'+T.pb+'</b></td><td><b>'+avg(T.pb,mw[3])+'</b></td><td><b>'+pct(T.pb,T.e)+'</b></td><td><b>'+pct(CT.pb,CT.e)+'</b></td></tr></table><div class="sx" style="margin-top:6px">Holidays this month (all classes): '+hn+'</div>'+clsT}
+function drawMonth(){$('mout').innerHTML=monthHTML($('mo').value)}
+$('mo').onchange=drawMonth;
+$('pm').onclick=()=>{const m=$('mo').value;$('pa').innerHTML=head('Monthly Attendance Report','Month: '+new Date(m+'-01T00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+monthHTML(m)+'<div class="ft"><span>..............................<br><b>Attendance Incharge</b><br>'+esc(S.school.incharge||'')+'</span><span>..............................<br><b>Principal</b><br>'+esc(S.school.principal||'')+'</span></div>';doPrint()};
+
+/* ---------- CLASSES ---------- */
+$('ac').innerHTML=R.slice(1).map((r,i)=>'<option value="'+(i+1)+'">Class '+r+'</option>').join('');
+const cd=()=>$('cd').value||iso(new Date());
+function drawCls(){if(!$('cd').value)$('cd').value=iso(new Date());const d=cd();
+ $('cls').innerHTML=sorted().map(k=>'<div class="cl"><div><b>'+lab(k)+'</b><div class="sx">'+GN[grp(k.c)]+k.hist.slice(1).map(e=>' · '+e[0].slice(8)+'/'+e[0].slice(5,7)+'→'+e[1]+' <span style="cursor:pointer;color:var(--rd)" data-h="'+k.id+'|'+e[0]+'">✕</span>').join('')+'</div><div class="sx">Stops attending after: <input type="date" data-e="'+k.id+'" value="'+(k.end||'')+'" style="padding:4px"> (empty = none)</div></div><div class="row"><input type="number" inputmode="numeric" min="0" style="width:90px" data-s="'+k.id+'" value="'+stAt(k,d)+'"><button class="btn dg" data-x="'+k.id+'">Remove</button></div></div>').join('')||'<div class="sx">No classes yet.</div>'}
+$('cd').onchange=drawCls;
+$('cls').addEventListener('input',e=>{const k=e.target.dataset.s&&byId(e.target.dataset.s);if(!k)return;const d=cd(),v=+e.target.value||0;
+ k.hist=k.hist.filter(h=>h[0]!=d);if(!k.hist.length||stAt(k,d)!=v)k.hist.push([d,v]);k.hist.sort((x,y)=>x[0]<y[0]?-1:1);persist()});
+$('cls').addEventListener('change',e=>{if(e.target.dataset.s)drawCls();const id=e.target.dataset.e;if(id){byId(id).end=e.target.value;persist();msg('Saved')}});
+$('cls').addEventListener('click',async e=>{const id=e.target.dataset.x,h=e.target.dataset.h;
+ if(h){const[i,dt]=h.split('|'),k=byId(i);k.hist=k.hist.filter(x=>x[0]!=dt);persist();drawCls();return}
+ if(id&&await ask('Remove '+lab(byId(id))+'? Old records stay in the data.')){S.classes=S.classes.filter(k=>k.id!=id);persist();drawCls()}});
+$('add').onclick=()=>{const c=+$('ac').value,s=$('as').value.trim(),n=+$('an').value||0;
+ if(!s)return note('Please enter a section name.');const id=c+s;
+ if(byId(id))return note('This class and section already exists.');
+ S.classes.push({id,c,sec:s,hist:[['2000-01-01',n]]});persist();$('as').value='';$('an').value='';drawCls();msg('Added '+R[c]+' '+s)};
+
+/* ---------- SETTINGS ---------- */
+function drawSet(){$('ss').value=S.start||'';$('so').value=S.open||'';$('sn').value=S.school.name||'';$('si').value=S.school.incharge||'';$('sp').value=S.school.principal||'';
+ $('lp').innerHTML=S.school.logo?'<img class="logo" src="'+S.school.logo+'">':'';
+ $('lb').textContent=S.lastBackup?'Last backup: '+S.lastBackup:'No backup taken yet.'}
+$('ss').onchange=()=>{S.start=$('ss').value;persist()};$('so').oninput=()=>{S.open=+$('so').value||0;persist()};
+$('ns').onclick=async()=>{if(!(await ask('This deletes ALL attendance entries and holidays. Classes, strengths and school details are kept. Type DELETE to confirm.',1)))return;
+ S.days={};S.open=0;S.start='';S.lastDate='';S.classes.forEach(k=>{k.hist=[['2000-01-01',stAt(k,'9999-12-31')]]});persist();$('dt').value=iso(new Date());drawSet();msg('New session started. Now set the session start date.')};
+$('wipe').onclick=async()=>{if(!(await ask('This deletes EVERYTHING: classes, strengths, attendance and school details. Type DELETE to confirm.',1)))return;
+ S={school:{name:'',logo:''},basis:1,classes:[],days:{},seeded:1};persist();$('dt').value=iso(new Date());drawSet();msg('All data deleted. Add classes in the Classes tab.')};
+$('sn').oninput=()=>{S.school.name=$('sn').value;persist()};$('si').oninput=()=>{S.school.incharge=$('si').value;persist()};$('sp').oninput=()=>{S.school.principal=$('sp').value;persist()};
+$('rl').onclick=()=>{S.school.logo='';persist();drawSet()};
+$('lg').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+ rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,160/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.school.logo=c.toDataURL('image/png');persist();drawSet()};im.src=rd.result};rd.readAsDataURL(f)};
+function stamp(){S.lastBackup=new Date().toLocaleString();persist();drawSet()}
+$('shr').onclick=async()=>{stamp();const t=JSON.stringify(S),f=new File([t],'attendance-backup.json',{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Attendance backup'});else await navigator.share({title:'Attendance backup',text:t})}
+ catch(e){if(e.name!='AbortError'){$('bk').value=t;msg('Sharing not available here. Copy the code below and send it yourself.')}}};
+$('cp').onclick=()=>{stamp();const t=JSON.stringify(S);$('bk').value=t;try{navigator.clipboard.writeText(t);msg('Backup code copied')}catch(e){$('bk').select()}};
+$('wa').onclick=()=>{stamp();const t=JSON.stringify(S);if(t.length>3500)return note('Data is too large for a WhatsApp message. Use "Share backup file" and choose WhatsApp.');window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
+$('ml').onclick=()=>{stamp();const t=JSON.stringify(S);if(t.length>1500)return note('Data is too large for an email link. Use "Share backup file" and choose Gmail.');location.href='mailto:?subject=Attendance backup&body='+encodeURIComponent(t)};
+async function imp(t){try{const o=JSON.parse(t);if(!o.classes||!o.days)throw 0;if(!(await ask('This will replace your current data. Continue?')))return;S=o;S.school=S.school||{};persist();drawSet();msg('Restored ✔')}catch(e){note('This backup is not valid.')}}
+$('rs').onclick=()=>imp($('bk').value);
+$('rf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>imp(r.result);r.readAsText(f)};
+function ask(text,typed){return new Promise(res=>{$('mt').textContent=text;$('mi').style.display=typed?'':'none';$('mi').value='';$('mno').style.display='';$('md').style.display='flex';
+ const done=v=>{$('md').style.display='none';res(v)};$('mok').onclick=()=>done(typed?$('mi').value.trim()==='DELETE':true);$('mno').onclick=()=>done(false)})}
+function note(text){return new Promise(res=>{$('mt').textContent=text;$('mi').style.display='none';$('mno').style.display='none';$('md').style.display='flex';$('mok').onclick=()=>{$('md').style.display='none';res(true)}})}
+/* ---------- CLOUD ---------- */
+var CL={col:null,ready:false,busy:false,tm:null,h:{}};
+const cs=t=>{$('sync').textContent=t;$('cb').style.display=CL&&CL.ready?'none':''},nowT=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+function qsync(){if(!CL||!CL.ready)return;clearTimeout(CL.tm);cs('☁️ Saving…');CL.tm=setTimeout(push,1500)}
+async function push(){if(CL.busy){CL.tm=setTimeout(push,1000);return}CL.busy=true;
+ try{const col=CL.col,byM={};
+  Object.keys(S.days).forEach(d=>{(byM[d.slice(0,7)]=byM[d.slice(0,7)]||{})[d]=S.days[d]});
+  for(const m of Object.keys(byM)){const j=JSON.stringify(byM[m]);if(CL.h['d_'+m]!==j){await col.doc('d_'+m).set({days:JSON.parse(j)});CL.h['d_'+m]=j}}
+  for(const k of Object.keys(CL.h)){if(k.startsWith('d_')&&!byM[k.slice(2)]){await col.doc(k).delete();delete CL.h[k]}}
+  const lg=S.school.logo||'';if(CL.h.logo!==lg){await col.doc('logo').set({data:lg});CL.h.logo=lg}
+  const meta=JSON.parse(JSON.stringify(S));delete meta.days;meta.school.logo='';const mj=JSON.stringify(meta);
+  if(CL.h.meta!==mj){await col.doc('meta').set(meta);CL.h.meta=mj}
+  cs('☁️ Saved to cloud at '+nowT());
+ }catch(e){cs('⚠️ Cloud save failed ('+((e&&e.code)||'error')+'). Data is safe on this phone; will retry.');CL.tm=setTimeout(push,15000)}
+ CL.busy=false}
+async function initCloud(){
+ try{
+  if(!window.claude||!claude.use){cs('Saved on this device only.');return 'off'}
+  const user=await claude.use('user'),db=await claude.use('db'),uid=user&&await user.id();
+  if(!db||!uid){cs('⚠️ Cloud is off. Open this link signed in to Claude. Data is saved on this device only.');return 'off'}
+  const col=db.collection('data/users/'+uid);let snap=null;
+  for(let i=0;i<4&&!snap;i++){const t=setTimeout(()=>cs('☁️ Connecting to cloud…'),2500);
+   try{const r=await col.get();if(!(r.metadata&&r.metadata.fromCache))snap=r}catch(e){}
+   clearTimeout(t);if(!snap)await new Promise(r=>setTimeout(r,2500))}
+  if(!snap){cs('⚠️ Could not reach the cloud. Saved on this device only; cloud data will not be overwritten.');return 'off'}
+  const docs={};snap.docs.forEach(d=>{docs[d.id]=d.data()});CL.col=col;
+  Object.keys(docs).forEach(k=>{if(k.startsWith('d_'))CL.h[k]=JSON.stringify(docs[k].days)});if(docs.logo)CL.h.logo=docs.logo.data||'';
+  const meta=docs.meta;
+  if(meta&&(meta.savedAt||0)>=(S.savedAt||0)){
+   const days={};Object.keys(docs).forEach(k=>{if(k.startsWith('d_'))Object.assign(days,JSON.parse(JSON.stringify(docs[k].days||{})))});
+   const ns=JSON.parse(JSON.stringify(meta));ns.days=days;ns.school=ns.school||{};ns.school.logo=(docs.logo&&docs.logo.data)||'';
+   S=ns;try{localStorage.setItem('att_v2',JSON.stringify(S))}catch(e){}
+   const m2=JSON.parse(JSON.stringify(S));delete m2.days;m2.school.logo='';CL.h.meta=JSON.stringify(m2);
+   CL.ready=true;$('dt').value=S.lastDate||iso(new Date());$('mo').value=$('dt').value.slice(0,7);tab(CUR);cs('☁️ Synced with cloud at '+nowT());return 'data';
+  }else{CL.ready=true;cs('☁️ Saving to cloud…');await push();return 'empty'}
+ return 'off'}catch(e){cs('Cloud not available. Saved on this device only.');return 'off'}}
+async function findData(){
+ if(CL&&CL.ready){note('Connected. Your data is saved in the cloud.');return}
+ cs('Connecting…');const r=await initCloud();
+ if(r=='data'){note('Found your data in the cloud and loaded it.');return}
+ let t='',o=null;try{t=await navigator.clipboard.readText()}catch(e){}
+ try{o=JSON.parse(t)}catch(e){}
+ if(o&&o.classes&&o.days){await note('A backup code was found on your clipboard ('+Object.keys(o.days).length+' days of entries).');await imp(t);return}
+ if(r=='empty'){note('Connected to the cloud. No older data was found. Your entries will be saved from now on. If you have an old backup, copy its code and tap this button again, or use Restore from file.');return}
+ note('Could not connect to the cloud. Sign in to Claude and tap again. If you have a backup code, copy it first and then tap this button.')}
+$('sn2').onclick=findData;$('cb').onclick=findData;
+$('cpl').onclick=()=>{try{navigator.clipboard.writeText('https://claude.ai/artifact/PEHc9iEfmigNjxd9dgNez1');msg('Link copied')}catch(e){}};
+$('std').onclick=async()=>{if(!(await ask('Replace the class list with the standard list (I–XII, sections A/B, II A only, XI–XII Sci/Com/Arts, strength 0)? Attendance entries are kept.')))return;
+ S.classes=[];for(let c=1;c<=12;c++)(c<=10?(c==2?['A']:['A','B']):['Sci','Com','Arts']).forEach(x=>S.classes.push({id:c+x,c,sec:x,hist:[['2000-01-01',0]]}));persist();drawCls()};
+var DL=null;
+$('dlp').onclick=()=>{if(!DL){note('Saving a file is not available in this view. Use Copy code instead.');return}
+ S.lastBackup=new Date().toLocaleString();persist();
+ DL.save({filename:'Daily-Attendance-Diary.json',data:JSON.stringify(S)}).then(()=>msg('File saved ✔'),e=>{if(e&&e.code==='declined')return;note('Could not save the file ('+((e&&e.code)||'error')+'). Use Copy code instead.')})};
+drawDay();initCloud();
+try{claude.use('downloads').then(d=>{DL=d},()=>{})}catch(e){}</script></body></html>
