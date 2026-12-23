@@ -2,7 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily Attendance Diary</title>
-<meta name="claude:search" content="School daily attendance diary app. Enter present students for each class, see group totals, working days, holidays and monthly attendance percentage. Similar to a school attendance register. Data syncs to the cloud.">
+<meta name="description" content="School daily attendance diary app. Enter present students for each class, see group totals, working days, holidays and monthly attendance percentage. Syncs to Google Drive.">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#f6f4ee;--card:#fff;--tx:#1d2433;--mu:#6b7280;--ac:#1e3a8a;--ac2:#dbe4ff;--bd:#d9d6cc;--rd:#c0392b;--gr:#1d7a46;--sub:#eef1fb;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -45,9 +46,8 @@ textarea{width:100%;height:80px;font:12px monospace;color:var(--tx);background:v
 #pa .ph{display:flex;gap:12px;align-items:center;margin-bottom:8px}#pa .ph img{height:64px;filter:grayscale(1) contrast(2.5) brightness(.7);-webkit-print-color-adjust:exact;print-color-adjust:exact}#pa h2{margin:0;font-size:26px;font-weight:900;color:#000;-webkit-text-stroke:.6px #000;letter-spacing:.3px}#pa .ph b{font-size:15px;font-weight:900;color:#000}
 #pa .ft{display:flex;justify-content:space-between;margin-top:40px}#pa .ft span{text-align:center}}
 </style></head><body>
-<div class="sx" style="text-align:center;padding:6px 8px"><span id="sync">Connecting…</span> <button class="btn" id="cb" style="padding:4px 10px;margin-left:6px;display:none">🔌 Connect</button></div>
+<div class="sx" style="text-align:center;padding:6px 8px"><span id="sync">Ready for Google Drive sync.</span> <button class="btn" id="cb" style="padding:4px 10px;margin-left:6px">🔌 Connect Drive</button></div>
 <div class="tabs"><button id="t0" class="on">📝 Daily</button><button id="t1">📊 Monthly</button><button id="t2">🏫 Classes</button><button id="t3">⚙️ Settings</button></div>
-
 <div class="pg on" id="p0">
  <div class="card"><div class="row"><button class="btn" id="prev">‹</button><input type="date" id="dt" style="flex:1"><button class="btn" id="next">›</button><button class="btn" id="td">Today</button></div>
   <div class="sx" id="ds" style="margin-top:6px"></div>
@@ -65,13 +65,11 @@ textarea{width:100%;height:80px;font:12px monospace;color:var(--tx);background:v
   <div class="sx" style="margin-top:8px">Enter Present, Leave and Late. Absent and Total are calculated automatically (Students − Present − Leave). Scroll sideways to see all columns.</div></div>
  <div class="row"><button class="btn" id="pd">🖨️ Print Daily Diary</button><button class="btn dg" id="clr">Clear this day</button></div>
 </div>
-
 <div class="pg" id="p1">
  <div class="card"><input type="month" id="mo" style="width:100%"></div>
  <div class="card sw" id="mout"></div>
  <button class="btn" id="pm">🖨️ Print Monthly Report</button>
 </div>
-
 <div class="pg" id="p2">
  <div class="card"><h3>New school?</h3><div class="sx" style="margin-bottom:8px">Start with the standard class list (strength 0), then fill each class’s strength below.</div><button class="btn" id="std">Load standard class list</button></div>
  <div class="card"><h3>Add class / section</h3><div class="row">
@@ -79,7 +77,6 @@ textarea{width:100%;height:80px;font:12px monospace;color:var(--tx);background:v
  <div class="card"><h3>Student strength</h3><div class="row"><label class="sx">Change applies from:</label><input type="date" id="cd"></div>
  <div class="sx" style="margin:6px 0">Pick the date of the admission / TC, then edit the number. Only that date onwards changes; earlier days and months stay as they were. Change only when needed.<br>For classes that stop coming (e.g. board classes), set the “Stops attending after” date: after it, their attendance and working days are not counted.</div><div id="cls"></div></div>
 </div>
-
 <div class="pg" id="p3">
  <div class="card"><h3>School details</h3><input id="sn" placeholder="School name" style="width:100%;margin-bottom:10px"><input id="si" placeholder="Attendance Incharge name (printed on report)" style="width:100%;margin-bottom:10px"><input id="sp" placeholder="Principal name (printed on report)" style="width:100%;margin-bottom:10px">
   <div class="row"><div id="lp"></div><label class="btn">Upload logo<input id="lg" type="file" accept="image/*" hidden></label><button class="btn dg" id="rl">Remove logo</button></div></div>
@@ -87,8 +84,8 @@ textarea{width:100%;height:80px;font:12px monospace;color:var(--tx);background:v
  <label class="sx">Working days already completed before your first entry in this app</label><input type="number" inputmode="numeric" id="so" placeholder="0" style="width:100%;margin-top:4px">
  <div class="sx" style="margin-top:6px">Working days are counted automatically from entries (holidays are not counted). Entries before the start date are ignored. If older days are missing in the app, type their working-day count in the second box; it is added to all totals.</div></div>
 <div class="card"><h3>New session / delete data</h3><div class="sx" style="margin-bottom:8px">Take a backup first. <b>Start new session</b> deletes all attendance entries and holidays but keeps classes, strengths and school details. <b>Delete everything</b> removes all data.</div><div class="row"><button class="btn dg" id="ns">Start new session</button><button class="btn dg" id="wipe">Delete everything</button></div></div>
-<div class="card"><h3>Give this app to someone</h3><div class="sx">1. In this page’s top menu choose Share and allow the person.<br>2. Send them this link. They open it signed in to Claude.<br>3. Their data stays separate and private. They tap “Connect &amp; find my data” if needed.</div><input readonly value="https://claude.ai/artifact/PEHc9iEfmigNjxd9dgNez1" style="width:100%;margin:8px 0"><button class="btn" id="cpl">Copy link</button></div>
-<div class="card"><h3>Where is my data saved?</h3><div class="sx">Your data is saved in your Claude account (cloud) and also on this phone. Open this same link on any phone or computer, sign in to Claude, and all your data appears automatically. Status is shown at the top of the screen.</div><button class="btn" id="sn2" style="margin-top:8px">🔌 Connect &amp; find my data</button><div class="sx" style="margin-top:6px">This button connects to the cloud and loads your saved data. If a backup code is copied on your phone, it finds and restores it too.</div></div>
+<div class="card"><h3>Share this app</h3><div class="sx">1. Send this link to teachers or staff.<br>2. Each user signs in with their own Google account (Test user during setup).<br>3. Their attendance file (<code>attendance-diary-data.json</code>) stays in their own Google Drive.</div><input readonly value="https://abhyasshala2025-cmyk.github.io/attendance-diary/" style="width:100%;margin:8px 0"><button class="btn" id="cpl">Copy link</button></div>
+<div class="card"><h3>Where is my data saved?</h3><div class="sx">Your data is saved on this device and synced to your own Google Drive as <code>attendance-diary-data.json</code>.</div><button class="btn" id="sn2" style="margin-top:8px">🔌 Connect &amp; sync Google Drive</button><div class="sx" style="margin-top:6px">Connects to Google Drive, loads newer cloud data if available, or restores a valid backup JSON from clipboard.</div></div>
  <div class="card"><h3>Backup &amp; transfer to another device</h3>
   <div class="row"><button class="btn" id="dlp">⬇️ Save file to phone</button><button class="btn" id="shr">📤 Send backup (Drive / WhatsApp / Email)</button><button class="btn" id="wa">WhatsApp</button><button class="btn" id="ml">Email</button><button class="btn" id="cp">Copy code</button></div>
   <div class="sx" style="margin:6px 0">Send opens your phone’s share menu: choose Google Drive to keep the backup in your Drive, or WhatsApp / Gmail to send it to someone. To restore on any device, use Restore from file or paste the code.</div>
@@ -96,12 +93,10 @@ textarea{width:100%;height:80px;font:12px monospace;color:var(--tx);background:v
   <textarea id="bk" placeholder="Or paste backup code here, then tap Restore" style="margin-top:8px"></textarea>
   <button class="btn" id="rs" style="margin-top:6px">Restore from code</button></div>
 </div>
-
 <div class="bar"><button class="btn" id="save" style="flex:0 0 auto">💾 Save</button><span class="sx" id="msg">Data saves automatically as you type.</span></div>
 <div id="pa"></div>
 <div id="md"><div class="bx"><div id="mt" style="white-space:pre-wrap;margin-bottom:10px"></div><input id="mi" placeholder="Type DELETE" style="width:100%;margin-bottom:10px;display:none"><div class="row" style="justify-content:flex-end"><button class="btn" id="mno">Cancel</button><button class="btn" id="mok">OK</button></div></div></div>
-
-<script id="seed" type="application/json">{"school":{"name":"","logo":""},"basis":1,"classes":[{"id":"1A","c":1,"sec":"A","st":31,"hist":[["2000-01-01",31]]},{"id":"1B","c":1,"sec":"B","st":28,"hist":[["2000-01-01",28]]},{"id":"2A","c":2,"sec":"A","st":33,"hist":[["2000-01-01",33]]},{"id":"3A","c":3,"sec":"A","st":32,"hist":[["2000-01-01",32]]},{"id":"3B","c":3,"sec":"B","st":30,"hist":[["2000-01-01",30]]},{"id":"4A","c":4,"sec":"A","st":36,"hist":[["2000-01-01",36]]},{"id":"4B","c":4,"sec":"B","st":35,"hist":[["2000-01-01",35]]},{"id":"5A","c":5,"sec":"A","st":31,"hist":[["2000-01-01",31]]},{"id":"5B","c":5,"sec":"B","st":31,"hist":[["2000-01-01",31]]},{"id":"6A","c":6,"sec":"A","st":39,"hist":[["2000-01-01",39]]},{"id":"6B","c":6,"sec":"B","st":38,"hist":[["2000-01-01",38]]},{"id":"7A","c":7,"sec":"A","st":39,"hist":[["2000-01-01",39]]},{"id":"7B","c":7,"sec":"B","st":38,"hist":[["2000-01-01",38]]},{"id":"8A","c":8,"sec":"A","st":0,"hist":[["2000-01-01",40],["2026-10-14",39]]},{"id":"8B","c":8,"sec":"B","st":0,"hist":[["2000-01-01",41]]},{"id":"9A","c":9,"sec":"A","st":0,"hist":[["2000-01-01",39]]},{"id":"9B","c":9,"sec":"B","st":0,"hist":[["2000-01-01",39]]},{"id":"10A","c":10,"sec":"A","st":0,"hist":[["2000-01-01",37],["2026-10-14",36]]},{"id":"10B","c":10,"sec":"B","st":0,"hist":[["2000-01-01",36],["2026-10-14",37]]},{"id":"11Sci","c":11,"sec":"Sci","st":0,"hist":[["2000-01-01",27]]},{"id":"11Com","c":11,"sec":"Com","st":0,"hist":[["2000-01-01",40],["2026-10-14",41]]},{"id":"12Sci","c":12,"sec":"Sci","st":0,"hist":[["2000-01-01",31]]},{"id":"12Com","c":12,"sec":"Com","st":0,"hist":[["2000-01-01",23]]},{"id":"11Arts","c":11,"sec":"Arts","hist":[["2000-01-01",19]]},{"id":"12Arts","c":12,"sec":"Arts","hist":[["2000-01-01",16]]}],"days":{},"seeded":1,"lastBackup":"14/10/2026, 09:40:08","savedAt":1}</script>
+<script id="seed" type="application/json">{"school":{"name":"","logo":""},"basis":1,"classes":[{"id":"1A","c":1,"sec":"A","st":31,"hist":[["2000-01-01",31]]},{"id":"1B","c":1,"sec":"B","st":28,"hist":[["2000-01-01",28]]},{"id":"2A","c":2,"sec":"A","st":33,"hist":[["2000-01-01",33]]},{"id":"3A","c":3,"sec":"A","st":32,"hist":[["2000-01-01",32]]},{"id":"3B","c":3,"sec":"B","st":30,"hist":[["2000-01-01",30]]},{"id":"4A","c":4,"sec":"A","st":36,"hist":[["2000-01-01",36]]},{"id":"4B","c":4,"sec":"B","st":35,"hist":[["2000-01-01",35]]},{"id":"5A","c":5,"sec":"A","st":31,"hist":[["2000-01-01",31]]},{"id":"5B","c":5,"sec":"B","st":31,"hist":[["2000-01-01",31]]},{"id":"6A","c":6,"sec":"A","st":39,"hist":[["2000-01-01",39]]},{"id":"6B","c":6,"sec":"B","st":38,"hist":[["2000-01-01",38]]},{"id":"7A","c":7,"sec":"A","st":39,"hist":[["2000-01-01",39]]},{"id":"7B","c":7,"sec":"B","st":38,"hist":[["2000-01-01",38]]},{"id":"8A","c":8,"sec":"A","st":0,"hist":[["2000-01-01",40],["2026-10-14",39]]},{"id":"8B","c":8,"sec":"B","st":0,"hist":[["2000-01-01",41]]},{"id":"9A","c":9,"sec":"A","st":0,"hist":[["2000-01-01",39]]},{"id":"9B","c":9,"sec":"B","st":0,"hist":[["2000-01-01",39]]},{"id":"10A","c":10,"sec":"A","st":0,"hist":[["2000-01-01",37],["2026-10-14",36]]},{"id":"10B","c":10,"sec":"B","st":0,"hist":[["2000-01-01",36],["2026-10-14",37]]},{"id":"11Sci","c":11,"sec":"Sci","st":0,"hist":[["2000-01-01",27]]},{"id":"11Com","c":11,"sec":"Com","st":0,"hist":[["2000-01-01",40],["2026-10-14",41]]},{"id":"12Sci","c":12,"sec":"Sci","st":0,"hist":[["2000-01-01",31]]},{"id":"12Com","c":12,"sec":"Com","st":0,"hist":[["2000-01-01",23]]},{"id":"11Arts","c":11,"sec":"Arts","st":0,"hist":[["2000-01-01",19]]},{"id":"12Arts","c":12,"sec":"Arts","st":0,"hist":[["2000-01-01",16]]}],"days":{},"seeded":1,"lastBackup":"14/10/2026, 09:40:08","savedAt":1}</script>
 <script>
 const R=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 const GN=['Class 1–5','Class 6–8','Class 9–12'],GK=['st','p1','a1','l1','t1','late'];
@@ -124,9 +119,7 @@ function persist(){S.savedAt=Date.now();let ok=true;try{localStorage.setItem('at
 function msg(t){$('msg').textContent=t}
 $('save').onclick=()=>{persist();msg('Saved ✔ '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 $('dt').value=S.lastDate||iso(new Date());$('mo').value=$('dt').value.slice(0,7);
-
 const sorted=()=>S.classes.slice().sort((a,b)=>a.c-b.c||a.sec.localeCompare(b.sec));
 const byId=id=>S.classes.find(k=>k.id==id),lab=k=>R[k.c]+' '+k.sec;
 const num=x=>(x===undefined||x==='')?null:+x;
@@ -140,11 +133,9 @@ function agg(d,f){const s={e:0,n:0};KEYS.forEach(k=>s[k]=0);
  sorted().filter(f).forEach(k=>{const o=vals(d,k);KEYS.forEach(x=>s[x]+=o[x]||0);if(o.pb!==null){s.e+=o.st;s.n++}});return s}
 const avg=(a,b)=>b>0?(a/b).toFixed(1):'–';
 const pct=(a,b)=>b>0?(a/b*100).toFixed(2)+'%':'–';
-
 let CUR=0;function tab(i){CUR=i;[0,1,2,3].forEach(j=>{$('t'+j).classList.toggle('on',i==j);$('p'+j).classList.toggle('on',i==j)});
  if(i==0)drawDay();if(i==1)drawMonth();if(i==2)drawCls();if(i==3)drawSet()}
 [0,1,2,3].forEach(i=>$('t'+i).onclick=()=>tab(i));
-
 /* ---------- WORKING DAYS ---------- */
 const OPEN=()=>+S.open||0,validDay=d=>!(S.start&&d<S.start);
 const hasR=(y,id,x)=>{const r=(y.r||{})[id];if(!r||r[0]===''||r[0]===undefined||(y.hs||[]).includes(id))return false;const k=byId(id);return !(k&&k.end&&x>k.end)};
@@ -204,11 +195,10 @@ $('pcl').onclick=()=>setPart([]);
 function shift(n){const d=new Date($('dt').value);d.setDate(d.getDate()+n);$('dt').value=iso(d);drawDay()}
 $('td').onclick=()=>{$('dt').value=iso(new Date());drawDay()};$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('dt').onchange=drawDay;
 $('clr').onclick=async()=>{if(await ask('Clear all entries of this day?')){delete S.days[$('dt').value];persist();drawDay()}};
-
 /* ---------- PRINT ---------- */
 function head(t,s){return '<div class="ph">'+(S.school.logo?'<img src="'+S.school.logo+'">':'')+'<div><h2>'+esc(S.school.name||'School Name')+'</h2><b>'+t+'</b><div>'+s+'</div></div></div>'}
-function doPrint(){note('Report is ready.\n\nTo print or save as PDF, open this page’s menu (top bar) and choose Export → PDF.')}
-$('pd').onclick=()=>{const d=$('dt').value,wd=(S.days[d]||{}).wd;
+function doPrint(){note('Report is ready.\n\nTo print or save as PDF, open this page’s menu (top bar) and choose Print / Export → PDF.')}
+$('pd').onclick=()=>{const d=$('dt').value;
  if((S.days[d]||{}).h){$('pa').innerHTML=head('Daily Attendance Diary','Date: '+d)+'<h2>🏖️ Holiday – '+esc(S.days[d].h)+'</h2>';return doPrint()}
  let h=head('Daily Attendance Diary','Date: '+d+' &nbsp; Working day / Meeting No.: '+dayNo(d));
  h+='<table><tr><th rowspan="2">Class</th><th rowspan="2">Students</th><th rowspan="2">Working days</th><th colspan="6">First Inning</th><th rowspan="2">Remarks</th></tr><tr><th>Present</th><th>Absent</th><th>Leave</th><th>Total</th><th>Late</th><th>Sig. Class Teacher</th></tr>';
@@ -217,7 +207,6 @@ $('pd').onclick=()=>{const d=$('dt').value,wd=(S.days[d]||{}).wd;
   if(sorted().some(k=>grp(k.c)==g))h+=row('<b>Total '+GN[g].slice(6)+'</b>',agg(d,k=>grp(k.c)==g))});
  h+=row('<b>Grand Total</b>',agg(d,()=>true))+'</table><div class="ft"><span>Checked by ..................</span><span>Date ..................</span><span>Sig. Head of Institution ..................</span></div>';
  $('pa').innerHTML=h;doPrint()};
-
 /* ---------- MONTHLY ---------- */
 function monthHTML(m){
  const ds=Object.keys(S.days).sort(),end=m+'-31',G=[0,1,2].map(()=>({pb:0,e:0})),T={pb:0,ab:0,lb:0,e:0},CG=[0,1,2].map(()=>({pb:0,e:0})),CT={pb:0,e:0},mw=[0,0,0,0],tw=[0,0,0,0];let rows='',hn=0;const CS=sorted(),PC={};CS.forEach(k=>PC[k.id]={mw:0,tw:0,mp:0,me:0,cp:0,ce:0,hol:0});
@@ -238,7 +227,6 @@ function monthHTML(m){
 function drawMonth(){$('mout').innerHTML=monthHTML($('mo').value)}
 $('mo').onchange=drawMonth;
 $('pm').onclick=()=>{const m=$('mo').value;$('pa').innerHTML=head('Monthly Attendance Report','Month: '+new Date(m+'-01T00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+monthHTML(m)+'<div class="ft"><span>..............................<br><b>Attendance Incharge</b><br>'+esc(S.school.incharge||'')+'</span><span>..............................<br><b>Principal</b><br>'+esc(S.school.principal||'')+'</span></div>';doPrint()};
-
 /* ---------- CLASSES ---------- */
 $('ac').innerHTML=R.slice(1).map((r,i)=>'<option value="'+(i+1)+'">Class '+r+'</option>').join('');
 const cd=()=>$('cd').value||iso(new Date());
@@ -255,11 +243,10 @@ $('add').onclick=()=>{const c=+$('ac').value,s=$('as').value.trim(),n=+$('an').v
  if(!s)return note('Please enter a section name.');const id=c+s;
  if(byId(id))return note('This class and section already exists.');
  S.classes.push({id,c,sec:s,hist:[['2000-01-01',n]]});persist();$('as').value='';$('an').value='';drawCls();msg('Added '+R[c]+' '+s)};
-
 /* ---------- SETTINGS ---------- */
 function drawSet(){$('ss').value=S.start||'';$('so').value=S.open||'';$('sn').value=S.school.name||'';$('si').value=S.school.incharge||'';$('sp').value=S.school.principal||'';
  $('lp').innerHTML=S.school.logo?'<img class="logo" src="'+S.school.logo+'">':'';
- $('lb').textContent=S.lastBackup?'Last backup: '+S.lastBackup:'No backup taken yet.'}
+ if($('lb'))$('lb').textContent=S.lastBackup?'Last backup: '+S.lastBackup:'No backup taken yet.'}
 $('ss').onchange=()=>{S.start=$('ss').value;persist()};$('so').oninput=()=>{S.open=+$('so').value||0;persist()};
 $('ns').onclick=async()=>{if(!(await ask('This deletes ALL attendance entries and holidays. Classes, strengths and school details are kept. Type DELETE to confirm.',1)))return;
  S.days={};S.open=0;S.start='';S.lastDate='';S.classes.forEach(k=>{k.hist=[['2000-01-01',stAt(k,'9999-12-31')]]});persist();$('dt').value=iso(new Date());drawSet();msg('New session started. Now set the session start date.')};
@@ -283,58 +270,190 @@ $('rf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRead
 function ask(text,typed){return new Promise(res=>{$('mt').textContent=text;$('mi').style.display=typed?'':'none';$('mi').value='';$('mno').style.display='';$('md').style.display='flex';
  const done=v=>{$('md').style.display='none';res(v)};$('mok').onclick=()=>done(typed?$('mi').value.trim()==='DELETE':true);$('mno').onclick=()=>done(false)})}
 function note(text){return new Promise(res=>{$('mt').textContent=text;$('mi').style.display='none';$('mno').style.display='none';$('md').style.display='flex';$('mok').onclick=()=>{$('md').style.display='none';res(true)}})}
-/* ---------- CLOUD ---------- */
-var CL={col:null,ready:false,busy:false,tm:null,h:{}};
-const cs=t=>{$('sync').textContent=t;$('cb').style.display=CL&&CL.ready?'none':''},nowT=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-function qsync(){if(!CL||!CL.ready)return;clearTimeout(CL.tm);cs('☁️ Saving…');CL.tm=setTimeout(push,1500)}
-async function push(){if(CL.busy){CL.tm=setTimeout(push,1000);return}CL.busy=true;
- try{const col=CL.col,byM={};
-  Object.keys(S.days).forEach(d=>{(byM[d.slice(0,7)]=byM[d.slice(0,7)]||{})[d]=S.days[d]});
-  for(const m of Object.keys(byM)){const j=JSON.stringify(byM[m]);if(CL.h['d_'+m]!==j){await col.doc('d_'+m).set({days:JSON.parse(j)});CL.h['d_'+m]=j}}
-  for(const k of Object.keys(CL.h)){if(k.startsWith('d_')&&!byM[k.slice(2)]){await col.doc(k).delete();delete CL.h[k]}}
-  const lg=S.school.logo||'';if(CL.h.logo!==lg){await col.doc('logo').set({data:lg});CL.h.logo=lg}
-  const meta=JSON.parse(JSON.stringify(S));delete meta.days;meta.school.logo='';const mj=JSON.stringify(meta);
-  if(CL.h.meta!==mj){await col.doc('meta').set(meta);CL.h.meta=mj}
-  cs('☁️ Saved to cloud at '+nowT());
- }catch(e){cs('⚠️ Cloud save failed ('+((e&&e.code)||'error')+'). Data is safe on this phone; will retry.');CL.tm=setTimeout(push,15000)}
- CL.busy=false}
-async function initCloud(){
- try{
-  if(!window.claude||!claude.use){cs('Saved on this device only.');return 'off'}
-  const user=await claude.use('user'),db=await claude.use('db'),uid=user&&await user.id();
-  if(!db||!uid){cs('⚠️ Cloud is off. Open this link signed in to Claude. Data is saved on this device only.');return 'off'}
-  const col=db.collection('data/users/'+uid);let snap=null;
-  for(let i=0;i<4&&!snap;i++){const t=setTimeout(()=>cs('☁️ Connecting to cloud…'),2500);
-   try{const r=await col.get();if(!(r.metadata&&r.metadata.fromCache))snap=r}catch(e){}
-   clearTimeout(t);if(!snap)await new Promise(r=>setTimeout(r,2500))}
-  if(!snap){cs('⚠️ Could not reach the cloud. Saved on this device only; cloud data will not be overwritten.');return 'off'}
-  const docs={};snap.docs.forEach(d=>{docs[d.id]=d.data()});CL.col=col;
-  Object.keys(docs).forEach(k=>{if(k.startsWith('d_'))CL.h[k]=JSON.stringify(docs[k].days)});if(docs.logo)CL.h.logo=docs.logo.data||'';
-  const meta=docs.meta;
-  if(meta&&(meta.savedAt||0)>=(S.savedAt||0)){
-   const days={};Object.keys(docs).forEach(k=>{if(k.startsWith('d_'))Object.assign(days,JSON.parse(JSON.stringify(docs[k].days||{})))});
-   const ns=JSON.parse(JSON.stringify(meta));ns.days=days;ns.school=ns.school||{};ns.school.logo=(docs.logo&&docs.logo.data)||'';
-   S=ns;try{localStorage.setItem('att_v2',JSON.stringify(S))}catch(e){}
-   const m2=JSON.parse(JSON.stringify(S));delete m2.days;m2.school.logo='';CL.h.meta=JSON.stringify(m2);
-   CL.ready=true;$('dt').value=S.lastDate||iso(new Date());$('mo').value=$('dt').value.slice(0,7);tab(CUR);cs('☁️ Synced with cloud at '+nowT());return 'data';
-  }else{CL.ready=true;cs('☁️ Saving to cloud…');await push();return 'empty'}
- return 'off'}catch(e){cs('Cloud not available. Saved on this device only.');return 'off'}}
-async function findData(){
- if(CL&&CL.ready){note('Connected. Your data is saved in the cloud.');return}
- cs('Connecting…');const r=await initCloud();
- if(r=='data'){note('Found your data in the cloud and loaded it.');return}
- let t='',o=null;try{t=await navigator.clipboard.readText()}catch(e){}
- try{o=JSON.parse(t)}catch(e){}
- if(o&&o.classes&&o.days){await note('A backup code was found on your clipboard ('+Object.keys(o.days).length+' days of entries).');await imp(t);return}
- if(r=='empty'){note('Connected to the cloud. No older data was found. Your entries will be saved from now on. If you have an old backup, copy its code and tap this button again, or use Restore from file.');return}
- note('Could not connect to the cloud. Sign in to Claude and tap again. If you have a backup code, copy it first and then tap this button.')}
-$('sn2').onclick=findData;$('cb').onclick=findData;
-$('cpl').onclick=()=>{try{navigator.clipboard.writeText('https://claude.ai/artifact/PEHc9iEfmigNjxd9dgNez1');msg('Link copied')}catch(e){}};
-$('std').onclick=async()=>{if(!(await ask('Replace the class list with the standard list (I–XII, sections A/B, II A only, XI–XII Sci/Com/Arts, strength 0)? Attendance entries are kept.')))return;
- S.classes=[];for(let c=1;c<=12;c++)(c<=10?(c==2?['A']:['A','B']):['Sci','Com','Arts']).forEach(x=>S.classes.push({id:c+x,c,sec:x,hist:[['2000-01-01',0]]}));persist();drawCls()};
-var DL=null;
-$('dlp').onclick=()=>{if(!DL){note('Saving a file is not available in this view. Use Copy code instead.');return}
- S.lastBackup=new Date().toLocaleString();persist();
- DL.save({filename:'Daily-Attendance-Diary.json',data:JSON.stringify(S)}).then(()=>msg('File saved ✔'),e=>{if(e&&e.code==='declined')return;note('Could not save the file ('+((e&&e.code)||'error')+'). Use Copy code instead.')})};
-drawDay();initCloud();
-try{claude.use('downloads').then(d=>{DL=d},()=>{})}catch(e){}</script></body></html>
+/* ---------- GOOGLE DRIVE CLOUD ---------- */
+const GD_CLIENT_ID = "490558285793-n8jkonglkb6pjgnl2etouvk1to1ccrd1.apps.googleusercontent.com";
+const GD_SCOPE = "https://www.googleapis.com/auth/drive.file";
+const GD_FILE = "attendance-diary-data.json";
+
+var CL = { ready: false, busy: false, tm: null, token: null, exp: 0, fileId: null };
+var tc = null;
+
+const cs = t => {
+  if ($('sync')) $('sync').textContent = t;
+  if ($('cb')) $('cb').style.display = CL.ready ? 'none' : '';
+};
+const nowT = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+function qsync() {
+  if (!CL.ready) return;
+  clearTimeout(CL.tm);
+  cs('☁️ Saving…');
+  CL.tm = setTimeout(push, 1500);
+}
+
+function ensureToken(forceConsent = false) {
+  return new Promise((resolve, reject) => {
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      reject(new Error('GIS_NOT_LOADED'));
+      return;
+    }
+    if (!forceConsent && CL.token && Date.now() < CL.exp) {
+      resolve(CL.token);
+      return;
+    }
+    if (!tc) {
+      tc = google.accounts.oauth2.initTokenClient({
+        client_id: GD_CLIENT_ID,
+        scope: GD_SCOPE,
+        callback: () => {}
+      });
+    }
+    tc.callback = (resp) => {
+      if (resp && resp.error) {
+        reject(new Error(resp.error_description || resp.error));
+        return;
+      }
+      CL.token = resp.access_token;
+      CL.exp = Date.now() + (Number(resp.expires_in || 3600) - 60) * 1000;
+      resolve(CL.token);
+    };
+    tc.requestAccessToken({ prompt: forceConsent ? 'consent' : '' });
+  });
+}
+
+async function getDriveFileId(token) {
+  if (CL.fileId) return CL.fileId;
+  const q = encodeURIComponent(`name='${GD_FILE}' and trashed=false`);
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,modifiedTime)`, {
+    headers: { Authorization: 'Bearer ' + token }
+  });
+  if (!r.ok) throw new Error('DRIVE_' + r.status);
+  const j = await r.json();
+  CL.fileId = (j.files && j.files[0] && j.files[0].id) || null;
+  return CL.fileId;
+}
+
+async function push() {
+  if (!CL.ready) return;
+  if (CL.busy) { CL.tm = setTimeout(push, 1000); return; }
+  CL.busy = true;
+  try {
+    const token = await ensureToken(false);
+    const id = await getDriveFileId(token);
+    S.savedAt = Date.now();
+    const body = JSON.stringify(S);
+
+    if (!id) {
+      const meta = { name: GD_FILE, mimeType: 'application/json' };
+      const fd = new FormData();
+      fd.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+      fd.append('file', new Blob([body], { type: 'application/json' }));
+      const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token },
+        body: fd
+      });
+      if (!r.ok) throw new Error('DRIVE_' + r.status);
+      const created = await r.json();
+      CL.fileId = created.id;
+    } else {
+      const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`, {
+        method: 'PATCH',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body
+      });
+      if (!r.ok) throw new Error('DRIVE_' + r.status);
+    }
+    try { localStorage.setItem('att_v2', body); } catch (e) {}
+    cs('☁️ Saved to Drive at ' + nowT());
+  } catch (e) {
+    cs('⚠️ Drive save failed (' + (e.message || 'error') + '). Saved on this device.');
+    CL.tm = setTimeout(push, 15000);
+  }
+  CL.busy = false;
+}
+
+async function initCloud(interactive = false) {
+  try {
+    cs(interactive ? 'Connecting to Drive…' : 'Ready for Google Drive sync.');
+    const token = await ensureToken(false);
+    const id = await getDriveFileId(token);
+    CL.ready = true;
+
+    if (id) {
+      const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`, {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      if (r.ok) {
+        const remote = await r.json();
+        if (remote && remote.classes && remote.days && (remote.savedAt || 0) >= (S.savedAt || 0)) {
+          S = remote;
+          S.school = S.school || {};
+          try { localStorage.setItem('att_v2', JSON.stringify(S)); } catch (e) {}
+          if ($('dt')) $('dt').value = S.lastDate || iso(new Date());
+          if ($('mo') && $('dt')) $('mo').value = $('dt').value.slice(0, 7);
+          if (typeof tab === 'function' && typeof CUR !== 'undefined') tab(CUR);
+          cs('☁️ Synced with Drive at ' + nowT());
+          return 'data';
+        }
+      }
+    }
+    cs('☁️ Saving to Drive…');
+    await push();
+    return 'empty';
+  } catch (e) {
+    CL.ready = false;
+    cs('Saved on this device only.');
+    return 'off';
+  }
+}
+
+async function findData() {
+  if (CL.ready && CL.token) {
+    await push();
+    note('Synced with your Google Drive.');
+    return;
+  }
+  try {
+    await ensureToken(true);
+    const r = await initCloud(true);
+    if (r === 'data') { note('Loaded your data from Google Drive.'); return; }
+    if (r === 'empty') { note('Connected to Google Drive. Your diary will sync from now on.'); return; }
+  } catch (e) {}
+
+  let t = '', o = null;
+  try { t = await navigator.clipboard.readText(); } catch (e) {}
+  try { o = JSON.parse(t); } catch (e) {}
+  if (o && o.classes && o.days) {
+    await note('A backup code was found on your clipboard (' + Object.keys(o.days).length + ' days of entries).');
+    await imp(t);
+    return;
+  }
+  note('Could not connect to Google Drive. Make sure your Gmail is added as a Test user.');
+}
+
+if ($('sn2')) $('sn2').onclick = findData;
+if ($('cb')) $('cb').onclick = findData;
+if ($('cpl')) $('cpl').onclick = () => {
+  try { navigator.clipboard.writeText(location.href); msg('Link copied'); } catch (e) {}
+};
+if ($('std')) $('std').onclick = async () => {
+  if (!(await ask('Replace the class list with the standard list (I–XII, sections A/B, II A only, XI–XII Sci/Com/Arts, strength 0)? Attendance entries are kept.'))) return;
+  S.classes = [];
+  for (let c = 1; c <= 12; c++) (c <= 10 ? (c == 2 ? ['A'] : ['A', 'B']) : ['Sci', 'Com', 'Arts']).forEach(x => S.classes.push({ id: c + x, c, sec: x, hist: [['2000-01-01', 0]] }));
+  persist();
+  drawCls();
+};
+if ($('dlp')) $('dlp').onclick = () => {
+  stamp();
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Daily-Attendance-Diary.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  msg('File saved ✔');
+};
+
+drawDay();
+</script></body></html>
